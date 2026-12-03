@@ -36,69 +36,69 @@ UZIVATELE = {
 jmeno = input("username:")
 heslo = input("password:")
 
+vybrany_text = None
+oddelovac = "-" * 40
+
 if jmeno not in UZIVATELE or UZIVATELE[jmeno] != heslo:
     print("unregistered user, terminating the program..")
-    raise SystemExit
+else:
+    print(oddelovac)
+    print(f"Welcome to the app, {jmeno}")
+    print(f"We have {len(TEXTS)} texts to be analyzed.")
+    print(oddelovac)
 
-oddelovac = "-" * 40
-print(oddelovac)
-print(f"Welcome to the app, {jmeno}")
-print(f"We have {len(TEXTS)} texts to be analyzed.")
-print(oddelovac)
+    if not TEXTS:
+        print("Žádný text není k dispozici.")
+    else:
+        vyzva = f"Enter a number btw. 1 and {len(TEXTS)} to select: "
+        volba = input(vyzva).strip()
 
-if not TEXTS:
-    print("Žádný text není k dispozici.")
-    raise SystemExit
+        for cislo, text in enumerate(TEXTS, start=1):
+            if volba.lstrip("0") == str(cislo):
+                vybrany_text = text
+                break
+        else:
+            print("Neplatná volba textu.")
 
-volba = input(f"Enter a number btw. 1 and {len(TEXTS)} to select: ").strip()
-if not volba.isdecimal():
-    print("Zadej číslo textu.")
-    raise SystemExit
+if vybrany_text is not None:
+    slova = vybrany_text.split()
+    velky_zacatek = 0
+    velka_pismena = 0
+    mala_pismena = 0
+    pocet_cisel = 0
+    soucet_cisel = 0
+    cetnosti = {}
 
-try:
-    cislo_textu = int(volba)
-except ValueError:
-    print("Zadané číslo textu je příliš dlouhé.")
-    raise SystemExit
-if cislo_textu < 1 or cislo_textu > len(TEXTS):
-    print("Text s tímto číslem není k dispozici.")
-    raise SystemExit
+    for slovo in slova:
+        slovo = slovo.strip(".,!?;:\"'()[]")
+        delka = len(slovo)
+        cetnosti[delka] = cetnosti.get(delka, 0) + 1
 
-vybrany_text = TEXTS[cislo_textu - 1]
-slova = vybrany_text.split()
-velky_zacatek = 0
-velka_pismena = 0
-mala_pismena = 0
-pocet_cisel = 0
-soucet_cisel = 0
-cetnosti = {}
+        if slovo.istitle():
+            velky_zacatek += 1
+        if slovo.isupper():
+            velka_pismena += 1
+        if slovo.islower():
+            mala_pismena += 1
+        if slovo.isdecimal():
+            pocet_cisel += 1
+            soucet_cisel += int(slovo)
 
-for slovo in slova:
-    slovo = slovo.strip(".,!?;:\"'()[]")
-    delka = len(slovo)
-    cetnosti[delka] = cetnosti.get(delka, 0) + 1
+    print(oddelovac)
+    print(f"There are {len(slova)} words in the selected text.")
+    print(f"There are {velky_zacatek} titlecase words.")
+    print(f"There are {velka_pismena} uppercase words.")
+    print(f"There are {mala_pismena} lowercase words.")
+    print(f"There are {pocet_cisel} numeric strings.")
+    print(f"The sum of all the numbers {soucet_cisel}")
 
-    if slovo.istitle():
-        velky_zacatek += 1
-    if slovo.isupper():
-        velka_pismena += 1
-    if slovo.islower():
-        mala_pismena += 1
-    if slovo.isdecimal():
-        pocet_cisel += 1
-        soucet_cisel += int(slovo)
-
-print(oddelovac)
-print(f"There are {len(slova)} words in the selected text.")
-print(f"There are {velky_zacatek} titlecase words.")
-print(f"There are {velka_pismena} uppercase words.")
-print(f"There are {mala_pismena} lowercase words.")
-print(f"There are {pocet_cisel} numeric strings.")
-print(f"The sum of all the numbers {soucet_cisel}")
-
-print(oddelovac)
-print("LEN|  OCCURRENCES  |NR.")
-print(oddelovac)
-for delka in sorted(cetnosti):
-    pocet = cetnosti[delka]
-    print(f"{delka:3}|{'*' * pocet:<20}|{pocet}")
+    print(oddelovac)
+    print("LEN|  OCCURRENCES  |NR.")
+    print(oddelovac)
+    delky = list(cetnosti)
+    delky.sort()
+    for delka in delky:
+        pocet = cetnosti[delka]
+        popisek = str(delka).rjust(3)
+        sloupec = ("*" * pocet).ljust(20)
+        print(f"{popisek}|{sloupec}|{pocet}")
